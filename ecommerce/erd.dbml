@@ -47,3 +47,33 @@ Ref fk_sale_order_item_sale_order: public.sale_order_item.sale_order_id ?> publi
 Ref fk_sale_order_item_sale_product: public.sale_order_item.product_id ?>  public.product.id
 
 // -----------------------------------------------------------------------------
+
+/* New tables */
+// -----------------------------------------------------------------------------
+
+Table public.review {
+    id SERIAL [PRIMARY KEY, NOT NULL]
+    reviewer_id INTEGER [NOT NULL]
+    sale_order_item_id INTEGER [NOT NULL, UNIQUE]
+    review_datetime "TIMESTAMP WITHOUT TIME ZONE" [NOT NULL]
+    text_content VARCHAR(4095) [NULL]
+    // image_urls VARCHAR(127)[] [NULL]
+}
+Ref fk_review_reviewer_id_member_id: public.review.reviewer_id ?> public.member.id
+Ref fk_review_sale_order_item_id_sale_order_item_id: public.review.sale_order_item_id ?- public.sale_order_item.id
+
+Table public.comment {
+    id SERIAL [PRIMARY KEY, NOT NULL]
+    commenter_id INTEGER [NOT NULL]
+    // TODO: Consider if this would cause any create, update or delete anomaly.
+    review_id INTEGER [NOT NULL]
+    commented_on_id INTEGER [NULL]
+    comment_datetime "TIMESTAMP WITHOUT TIME ZONE" [NOT NULL]
+    text_content VARCHAR(4095) [NULL]
+    // image_urls VARCHAR(127)[] [NULL]
+}
+Ref fk_comment_commenter_id_member_id: public.comment.commenter_id ?> public.member.id
+Ref fk_comment_review_id_review_id: public.comment.review_id ?> public.review.id
+Ref fk_comment_commented_on_id_comment_id: public.comment.commented_on_id ?> public.comment.id
+
+// -----------------------------------------------------------------------------

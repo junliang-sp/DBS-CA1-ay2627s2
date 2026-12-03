@@ -1,0 +1,49 @@
+/* Pre-existing tables */
+// -----------------------------------------------------------------------------
+
+Table public.member_role {
+    id SERIAL [PRIMARY KEY]
+    name "CHARACTER VARYING(25)"
+}
+
+Table public.member {
+    id SERIAL [PRIMARY KEY]
+    username "CHARACTER VARYING(50)" [NOT NULL, UNIQUE]
+    email "CHARACTER VARYING(50)" [NOT NULL, UNIQUE]
+    dob DATE [NOT NULL]
+    password "CHARACTER VARYING(255)" [NOT NULL]
+    role INTEGER [NOT NULL]
+    gender CHARACTER(1) [NOT NULL]
+}
+Ref fk_member_role_id: public.member.role ?> public.member_role.id
+
+Table public.product {
+    id SERIAL [PRIMARY KEY]
+    name "CHARACTER VARYING(255)"
+    description TEXT
+    unit_price NUMERIC [NOT NULL]
+    stock_quantity NUMERIC [NOT NULL, DEFAULT: 0]
+    country "CHARACTER VARYING(50)"
+    product_type "CHARACTER VARYING(255)"
+    image_url "CHARACTER VARYING(255)" [DEFAULT: '/images/product.png']
+    manufactured_on "TIMESTAMP WITHOUT TIME ZONE"
+}
+
+Table public.sale_order {
+    id SERIAL [PRIMARY KEY]
+    member_id INTEGER
+    order_datetime "TIMESTAMP WITHOUT TIME ZONE" [NOT NULL]
+    status "CHARACTER VARYING(10)"
+}
+Ref fk_sale_order_member: public.sale_order.member_id ?> public.member.id
+
+Table public.sale_order_item {
+    id SERIAL [PRIMARY KEY]
+    sale_order_id INTEGER [NOT NULL]
+    product_id INTEGER [NOT NULL]
+    quantity NUMERIC [NOT NULL]
+}
+Ref fk_sale_order_item_sale_order: public.sale_order_item.sale_order_id ?> public.sale_order.id
+Ref fk_sale_order_item_sale_product: public.sale_order_item.product_id ?>  public.product.id
+
+// -----------------------------------------------------------------------------
